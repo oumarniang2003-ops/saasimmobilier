@@ -1,6 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Wallet,
+  TrendingUp,
+  AlertTriangle,
+  Send,
+  Loader2,
+  Home,
+} from "lucide-react";
 
 type Row = {
   leaseId: string;
@@ -19,10 +29,10 @@ type Row = {
 };
 
 const statusStyle: Record<string, string> = {
-  PENDING: "bg-neutral-100 text-neutral-600",
-  PAID: "bg-emerald-100 text-emerald-700",
-  PARTIAL: "bg-amber-100 text-amber-700",
-  OVERDUE: "bg-red-100 text-red-700",
+  PENDING: "bg-neutral-100 text-neutral-600 border-neutral-200",
+  PAID: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  PARTIAL: "bg-amber-100 text-amber-700 border-amber-200",
+  OVERDUE: "bg-red-100 text-red-700 border-red-200",
 };
 const statusLabel: Record<string, string> = {
   PENDING: "En attente",
@@ -81,8 +91,6 @@ export default function RentDashboardPage() {
     setBusyId(null);
 
     if (result.url) {
-      // Ouvre WhatsApp pré-rempli avec le lien si le locataire a un numéro,
-      // sinon copie simplement le lien
       if (tenantPhone) {
         const msg = encodeURIComponent(`Bonjour, voici votre lien de paiement du loyer : ${result.url}`);
         window.open(`https://wa.me/${tenantPhone.replace(/\D/g, "")}?text=${msg}`, "_blank");
@@ -94,73 +102,107 @@ export default function RentDashboardPage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h1 className="font-display text-2xl text-ink capitalize">Loyers — {monthLabel(month)}</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-ink capitalize">Loyers — {monthLabel(month)}</h1>
+          <p className="text-sm text-neutral-500 mt-1">Suivez les encaissements du mois et relancez en un clic.</p>
+        </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setMonth(shiftMonth(month, -1))} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm hover:bg-white">
-            ← Mois préc.
+          <button
+            onClick={() => setMonth(shiftMonth(month, -1))}
+            className="p-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-600 transition-colors"
+            aria-label="Mois précédent"
+          >
+            <ChevronLeft className="size-4" />
           </button>
-          <button onClick={() => setMonth(currentMonthKey())} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm hover:bg-white">
+          <button
+            onClick={() => setMonth(currentMonthKey())}
+            className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+          >
             Aujourd'hui
           </button>
-          <button onClick={() => setMonth(shiftMonth(month, 1))} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm hover:bg-white">
-            Mois suiv. →
+          <button
+            onClick={() => setMonth(shiftMonth(month, 1))}
+            className="p-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-600 transition-colors"
+            aria-label="Mois suivant"
+          >
+            <ChevronRight className="size-4" />
           </button>
         </div>
       </div>
 
       {data && (
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <p className="text-xs text-neutral-500">Total attendu</p>
-            <p className="text-xl font-semibold text-ink">{data.totalDue.toLocaleString("fr-FR")} F</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-5 flex items-center gap-4 shadow-sm">
+            <div className="size-11 rounded-full bg-brand/10 flex items-center justify-center shrink-0">
+              <Wallet className="size-5 text-brand" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Total attendu</p>
+              <p className="text-xl font-display font-bold text-ink">{data.totalDue.toLocaleString("fr-FR")} F</p>
+            </div>
           </div>
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <p className="text-xs text-neutral-500">Total encaissé</p>
-            <p className="text-xl font-semibold text-emerald-600">{data.totalCollected.toLocaleString("fr-FR")} F</p>
+          <div className="bg-white rounded-2xl border border-neutral-200 p-5 flex items-center gap-4 shadow-sm">
+            <div className="size-11 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+              <TrendingUp className="size-5 text-emerald-600" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Total encaissé</p>
+              <p className="text-xl font-display font-bold text-emerald-600">{data.totalCollected.toLocaleString("fr-FR")} F</p>
+            </div>
           </div>
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <p className="text-xs text-neutral-500">Locataires en retard</p>
-            <p className="text-xl font-semibold text-red-600">{data.overdueCount}</p>
+          <div className="bg-white rounded-2xl border border-neutral-200 p-5 flex items-center gap-4 shadow-sm">
+            <div className="size-11 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+              <AlertTriangle className="size-5 text-red-600" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Locataires en retard</p>
+              <p className="text-xl font-display font-bold text-red-600">{data.overdueCount}</p>
+            </div>
           </div>
         </div>
       )}
 
       {loading ? (
-        <p className="text-neutral-500 text-sm">Chargement...</p>
+        <div className="flex items-center justify-center py-16 text-neutral-400">
+          <Loader2 className="size-5 animate-spin mr-2" />
+          <span className="text-sm">Chargement...</span>
+        </div>
       ) : !data || data.rows.length === 0 ? (
-        <div className="bg-white rounded-xl border border-neutral-200 p-10 text-center text-neutral-500">
-          Aucun locataire actif. Ajoutez-en un dans "Locataires" pour commencer le suivi.
+        <div className="bg-white rounded-2xl border border-neutral-200 p-12 text-center flex flex-col items-center">
+          <Home className="size-10 text-neutral-300 mb-3" />
+          <p className="font-semibold text-ink">Aucun locataire actif</p>
+          <p className="text-sm text-neutral-500 mt-1">Ajoutez-en un dans "Locataires" pour commencer le suivi.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-neutral-200 divide-y divide-neutral-100">
+        <div className="bg-white rounded-2xl border border-neutral-200 divide-y divide-neutral-100 overflow-hidden shadow-sm">
           {data.rows.map((row) => {
             const rp = row.rentPayment;
             const isPaid = rp?.status === "PAID";
             return (
-              <div key={row.leaseId} className="p-4 flex items-center justify-between flex-wrap gap-3">
-                <div>
-                  <p className="font-medium text-ink">{row.tenantName}</p>
-                  <p className="text-xs text-neutral-500">{row.propertyLabel}</p>
+              <div key={row.leaseId} className="p-4 sm:p-5 flex items-center justify-between flex-wrap gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink truncate">{row.tenantName}</p>
+                  <p className="text-xs text-neutral-500 truncate">{row.propertyLabel}</p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <span className="font-semibold text-ink">{row.monthlyRent.toLocaleString("fr-FR")} F</span>
                   {rp && (
-                    <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${statusStyle[rp.status]}`}>
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${statusStyle[rp.status]}`}>
                       {statusLabel[rp.status]}
                     </span>
                   )}
                 </div>
 
                 {!isPaid && rp && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
                     <select
                       disabled={busyId === rp.id}
                       onChange={(e) => e.target.value && markPaid(rp.id, e.target.value)}
                       defaultValue=""
-                      className="text-xs rounded-lg border border-neutral-300 px-2 py-1.5"
+                      className="text-xs rounded-lg border border-neutral-300 px-2.5 py-2 disabled:opacity-50 cursor-pointer"
                     >
                       <option value="" disabled>Marquer payé via...</option>
                       <option value="CASH">Espèces</option>
@@ -171,9 +213,10 @@ export default function RentDashboardPage() {
                     <button
                       disabled={busyId === rp.id}
                       onClick={() => sendPaymentLink(rp.id, row.tenantPhone)}
-                      className="text-xs rounded-lg bg-brand hover:bg-brand-dark text-white px-3 py-1.5 font-medium disabled:opacity-60"
+                      className="flex items-center gap-1.5 text-xs rounded-lg bg-brand hover:bg-brand-dark text-white px-3 py-2 font-semibold disabled:opacity-60 transition-colors"
                     >
-                      Envoyer lien de paiement
+                      {busyId === rp.id ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
+                      <span>Envoyer lien</span>
                     </button>
                   </div>
                 )}

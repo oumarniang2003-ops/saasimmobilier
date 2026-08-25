@@ -1,4 +1,12 @@
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
+
+const display = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+});
+const body = Inter({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata = {
   title: "LoyerFacile — Gestion des loyers pour agences immobilières",
@@ -7,8 +15,10 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
-      <body className="bg-neutral-50 text-neutral-900 antialiased">{children}</body>
+    <html lang="fr" className={`${display.variable} ${body.variable}`}>
+      <body className="bg-paper text-ink antialiased" style={{ fontFamily: "var(--font-body)" }}>
+        {children}
+      </body>
     </html>
   );
 }
