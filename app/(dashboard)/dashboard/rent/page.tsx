@@ -176,53 +176,68 @@ export default function RentDashboardPage() {
           <p className="text-sm text-neutral-500 mt-1">Ajoutez-en un dans "Locataires" pour commencer le suivi.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-neutral-200 divide-y divide-neutral-100 overflow-hidden shadow-sm">
-          {data.rows.map((row) => {
-            const rp = row.rentPayment;
-            const isPaid = rp?.status === "PAID";
-            return (
-              <div key={row.leaseId} className="p-4 sm:p-5 flex items-center justify-between flex-wrap gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink truncate">{row.tenantName}</p>
-                  <p className="text-xs text-neutral-500 truncate">{row.propertyLabel}</p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span className="font-semibold text-ink">{row.monthlyRent.toLocaleString("fr-FR")} F</span>
-                  {rp && (
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${statusStyle[rp.status]}`}>
-                      {statusLabel[rp.status]}
-                    </span>
-                  )}
-                </div>
-
-                {!isPaid && rp && (
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <select
-                      disabled={busyId === rp.id}
-                      onChange={(e) => e.target.value && markPaid(rp.id, e.target.value)}
-                      defaultValue=""
-                      className="text-xs rounded-lg border border-neutral-300 px-2.5 py-2 disabled:opacity-50 cursor-pointer"
-                    >
-                      <option value="" disabled>Marquer payé via...</option>
-                      <option value="CASH">Espèces</option>
-                      <option value="TRANSFER">Virement</option>
-                      <option value="WAVE">Wave</option>
-                      <option value="ORANGE_MONEY">Orange Money</option>
-                    </select>
-                    <button
-                      disabled={busyId === rp.id}
-                      onClick={() => sendPaymentLink(rp.id, row.tenantPhone)}
-                      className="flex items-center gap-1.5 text-xs rounded-lg bg-brand hover:bg-brand-dark text-white px-3 py-2 font-semibold disabled:opacity-60 transition-colors"
-                    >
-                      {busyId === rp.id ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
-                      <span>Envoyer lien</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-neutral-100 bg-neutral-50/60">
+                  <th className="text-left font-semibold text-neutral-500 text-xs uppercase tracking-wide px-4 sm:px-5 py-3">Locataire</th>
+                  <th className="text-left font-semibold text-neutral-500 text-xs uppercase tracking-wide px-4 sm:px-5 py-3">Bien</th>
+                  <th className="text-right font-semibold text-neutral-500 text-xs uppercase tracking-wide px-4 sm:px-5 py-3">Loyer</th>
+                  <th className="text-left font-semibold text-neutral-500 text-xs uppercase tracking-wide px-4 sm:px-5 py-3">Statut</th>
+                  <th className="text-left font-semibold text-neutral-500 text-xs uppercase tracking-wide px-4 sm:px-5 py-3">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100">
+                {data.rows.map((row) => {
+                  const rp = row.rentPayment;
+                  const isPaid = rp?.status === "PAID";
+                  return (
+                    <tr key={row.leaseId} className="hover:bg-neutral-50/60 transition-colors">
+                      <td className="px-4 sm:px-5 py-3.5 font-semibold text-ink whitespace-nowrap">{row.tenantName}</td>
+                      <td className="px-4 sm:px-5 py-3.5 text-neutral-500 whitespace-nowrap">{row.propertyLabel}</td>
+                      <td className="px-4 sm:px-5 py-3.5 font-semibold text-ink text-right whitespace-nowrap">
+                        {row.monthlyRent.toLocaleString("fr-FR")} F
+                      </td>
+                      <td className="px-4 sm:px-5 py-3.5 whitespace-nowrap">
+                        {rp && (
+                          <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${statusStyle[rp.status]}`}>
+                            {statusLabel[rp.status]}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 sm:px-5 py-3.5">
+                        {!isPaid && rp && (
+                          <div className="flex items-center gap-2 whitespace-nowrap">
+                            <select
+                              disabled={busyId === rp.id}
+                              onChange={(e) => e.target.value && markPaid(rp.id, e.target.value)}
+                              defaultValue=""
+                              className="text-xs rounded-lg border border-neutral-300 px-2.5 py-2 disabled:opacity-50 cursor-pointer"
+                            >
+                              <option value="" disabled>Marquer payé via...</option>
+                              <option value="CASH">Espèces</option>
+                              <option value="TRANSFER">Virement</option>
+                              <option value="WAVE">Wave</option>
+                              <option value="ORANGE_MONEY">Orange Money</option>
+                            </select>
+                            <button
+                              disabled={busyId === rp.id}
+                              onClick={() => sendPaymentLink(rp.id, row.tenantPhone)}
+                              className="flex items-center gap-1.5 text-xs rounded-lg bg-brand hover:bg-brand-dark text-white px-3 py-2 font-semibold disabled:opacity-60 transition-colors"
+                            >
+                              {busyId === rp.id ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
+                              <span>Envoyer lien</span>
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
