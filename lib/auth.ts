@@ -38,18 +38,37 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    // Compte admin unique (vous) : permet d'accéder à /admin pour gérer
+    // manuellement l'accès des agences tant que le paiement en ligne n'est
+    // pas intégré. Le mot de passe est stocké côté serveur (ADMIN_PASSWORD),
+    // jamais en base.
+    CredentialsProvider({
+      id: "admin",
+      name: "Admin",
+      credentials: {
+        password: { label: "Mot de passe", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.password || !process.env.ADMIN_PASSWORD) return null;
+        if (credentials.password !== process.env.ADMIN_PASSWORD) return null;
+
+        return { id: "admin", name: "Administrateur", isSuperAdmin: true };
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.agencyId = (user as any).agencyId;
         token.agencyName = (user as any).agencyName;
+        token.isSuperAdmin = (user as any).isSuperAdmin ?? false;
       }
       return token;
     },
     async session({ session, token }) {
       (session as any).agencyId = token.agencyId;
       (session as any).agencyName = token.agencyName;
+      (session as any).isSuperAdmin = token.isSuperAdmin ?? false;
       return session;
     },
   },

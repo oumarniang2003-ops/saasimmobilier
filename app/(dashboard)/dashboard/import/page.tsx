@@ -65,13 +65,13 @@ function UploadCard({
       <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-300 rounded-xl p-6 text-center cursor-pointer hover:border-brand hover:bg-brand/5 transition-colors">
         <input
           type="file"
-          accept=".csv,.xlsx,.xls"
+          accept=".csv,.xlsx,.xls,.pdf"
           className="hidden"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
         {file ? <FileText className="size-6 text-brand" /> : <Upload className="size-6 text-neutral-400" />}
         <p className="text-sm text-neutral-600 font-medium">
-          {file ? file.name : "Cliquez pour choisir un fichier .xlsx ou .csv"}
+          {file ? file.name : "Cliquez pour choisir un fichier .xlsx, .csv ou .pdf"}
         </p>
       </label>
 
@@ -117,10 +117,17 @@ export default function ImportPage() {
       <div>
         <h1 className="font-display text-2xl font-bold text-ink">Importer vos données</h1>
         <p className="text-neutral-600 mt-1.5">
-          Plutôt que de tout saisir un par un, déposez vos fichiers Excel ou
-          CSV. Importez d'abord vos <strong>bailleurs</strong>, puis vos{" "}
+          Plutôt que de tout saisir un par un, déposez vos fichiers Excel,
+          CSV ou PDF. Importez d'abord vos <strong>bailleurs</strong>, puis vos{" "}
           <strong>locataires</strong> — comme ça, si votre fichier locataires
           précise le nom du bailleur, l'association se fait automatiquement.
+        </p>
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+          Le PDF fonctionne uniquement pour un tableau "texte" simple (par
+          exemple un export Excel/Word en PDF) avec des colonnes bien
+          espacées — pas pour un document scanné ou une mise en page
+          complexe. En cas de doute, préférez le .xlsx ou le .csv, bien plus
+          fiables.
         </p>
       </div>
 

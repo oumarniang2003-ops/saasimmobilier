@@ -1,13 +1,22 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/DashboardShell";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
 
+  const agencyId = (session as any).agencyId;
   const agencyName = (session as any).agencyName;
+
+  // Le paiement en ligne n'étant pas intégré, l'accès est activé/coupé
+  // manuellement depuis /admin en fonction du paiement reçu directement.
+  const subscription = await prisma.subscription.findUnique({ where: { agencyId } });
+  const expired = !!subscription?.currentPeriodEnd && subscription.currentPeriodEnd < new Date();
+  const blocked = subscription?.status === "CANCELED" || subscription?.status === "PAST_DUE" || expired;
+  if (blocked) redirect("/compte-suspendu");
 
   const links = [
     { href: "/dashboard/rent", label: "Loyers du mois" },

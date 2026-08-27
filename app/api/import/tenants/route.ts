@@ -19,7 +19,11 @@ export async function POST(req: Request) {
   try {
     rows = await parseSpreadsheetFile(file);
   } catch (err) {
-    return NextResponse.json({ error: "Impossible de lire ce fichier. Vérifiez qu'il s'agit bien d'un .xlsx ou .csv." }, { status: 400 });
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Impossible de lire ce fichier. Vérifiez qu'il s'agit bien d'un .xlsx, .csv ou .pdf.";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   // Pré-charge les bailleurs existants pour faire correspondre par nom
