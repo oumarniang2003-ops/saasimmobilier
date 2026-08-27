@@ -42,6 +42,8 @@ function AgencyRow({ agency, onSaved }: { agency: Agency; onSaved: (a: Agency) =
   const [status, setStatus] = useState(agency.subscription?.status ?? "TRIALING");
   const [periodEnd, setPeriodEnd] = useState(toDateInputValue(agency.subscription?.currentPeriodEnd ?? null));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
 
   const owner = agency.users[0];
   const access = hasAccess({
@@ -52,15 +54,26 @@ function AgencyRow({ agency, onSaved }: { agency: Agency; onSaved: (a: Agency) =
 
   async function save() {
     setSaving(true);
-    const res = await fetch(`/api/admin/agencies/${agency.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan, status, currentPeriodEnd: periodEnd || null }),
-    });
-    setSaving(false);
-    if (res.ok) {
+    setError(null);
+    setSaved(false);
+    try {
+      const res = await fetch(`/api/admin/agencies/${agency.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan, status, currentPeriodEnd: periodEnd || null }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(body?.error ?? `Échec de l'enregistrement (${res.status}).`);
+        return;
+      }
       const subscription = await res.json();
       onSaved({ ...agency, subscription });
+      setSaved(true);
+    } catch {
+      setError("Impossible de contacter le serveur.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -164,6 +177,9 @@ function AgencyRow({ agency, onSaved }: { agency: Agency; onSaved: (a: Agency) =
           {saving ? "Enregistrement..." : "Enregistrer"}
         </button>
       </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {saved && !error && <p className="text-sm text-emerald-600">Enregistré.</p>}
     </div>
   );
 }
