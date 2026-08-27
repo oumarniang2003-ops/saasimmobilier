@@ -16,20 +16,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const subscription = await prisma.subscription.findUnique({ where: { agencyId } });
   const expired = !!subscription?.currentPeriodEnd && subscription.currentPeriodEnd < new Date();
   const blocked = subscription?.status === "CANCELED" || subscription?.status === "PAST_DUE" || expired;
-  if (blocked) {
-    // Diagnostic temporaire : montre sur /compte-suspendu les valeurs exactes
-    // lues en base pour cette agence, afin d'identifier une éventuelle
-    // désynchronisation avec ce qu'affiche /admin.
-    const debug = encodeURIComponent(
-      JSON.stringify({
-        agencyId,
-        status: subscription?.status ?? null,
-        currentPeriodEnd: subscription?.currentPeriodEnd ?? null,
-        now: new Date().toISOString(),
-      })
-    );
-    redirect(`/compte-suspendu?debug=${debug}`);
-  }
+  if (blocked) redirect("/compte-suspendu");
 
   const links = [
     { href: "/dashboard/rent", label: "Loyers du mois" },

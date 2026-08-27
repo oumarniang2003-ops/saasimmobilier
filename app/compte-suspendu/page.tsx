@@ -1,13 +1,8 @@
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 
-export default function AccountSuspendedPage({
-  searchParams,
-}: {
-  searchParams: { debug?: string };
-}) {
+export default function AccountSuspendedPage() {
   const contact = process.env.NEXT_PUBLIC_SUPPORT_CONTACT;
-  const debug = searchParams.debug ? decodeURIComponent(searchParams.debug) : null;
 
   return (
     <div className="min-h-screen bg-paper flex items-center justify-center p-4">
@@ -33,12 +28,6 @@ export default function AccountSuspendedPage({
         >
           Retour à la connexion
         </Link>
-
-        {debug && (
-          <p className="text-[11px] text-neutral-400 break-all pt-2 border-t border-neutral-100">
-            Diagnostic (temporaire) : {debug}
-          </p>
-        )}
       </div>
     </div>
   );
