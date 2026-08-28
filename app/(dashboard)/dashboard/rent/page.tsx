@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,6 +11,7 @@ import {
   Send,
   Loader2,
   Home,
+  FileText,
 } from "lucide-react";
 
 type Row = {
@@ -207,6 +209,16 @@ export default function RentDashboardPage() {
                         )}
                       </td>
                       <td className="px-4 sm:px-5 py-3.5">
+                        {rp && (rp.status === "PAID" || rp.status === "PARTIAL") && (
+                          <Link
+                            href={`/receipts/${rp.id}`}
+                            target="_blank"
+                            className="flex items-center gap-1.5 text-xs rounded-lg border border-neutral-300 text-neutral-600 hover:bg-neutral-50 px-3 py-2 font-semibold transition-colors w-fit"
+                          >
+                            <FileText className="size-3.5" />
+                            <span>Quittance</span>
+                          </Link>
+                        )}
                         {!isPaid && rp && (
                           <div className="flex items-center gap-2 whitespace-nowrap">
                             <select

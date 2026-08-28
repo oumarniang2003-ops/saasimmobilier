@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Building2, Phone, ChevronRight, X, Pencil, Trash2 } from "lucide-react";
+import { Plus, Building2, Phone, ChevronRight, X, Pencil, Trash2, Search } from "lucide-react";
 
 type Landlord = {
   id: string; name: string; phone: string | null; email: string | null;
@@ -16,6 +16,7 @@ export default function LandlordsPage() {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [search, setSearch] = useState("");
 
   function load() {
     fetch("/api/landlords").then((r) => r.json()).then(setLandlords);
@@ -60,6 +61,12 @@ export default function LandlordsPage() {
     load();
   }
 
+  const filteredLandlords = useMemo(() => {
+    if (!search.trim()) return landlords;
+    const q = search.trim().toLowerCase();
+    return landlords.filter((l) => l.name.toLowerCase().includes(q) || (l.phone ?? "").includes(q));
+  }, [landlords, search]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -90,8 +97,18 @@ export default function LandlordsPage() {
         </form>
       )}
 
+      <div className="relative sm:w-64">
+        <Search className="size-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input
+          placeholder="Rechercher..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-xl border border-neutral-300 bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
+        />
+      </div>
+
       <div className="bg-white rounded-2xl border border-neutral-200 divide-y divide-neutral-100 overflow-hidden shadow-sm">
-        {landlords.map((l) => (
+        {filteredLandlords.map((l) => (
           <div key={l.id} className="px-4 sm:px-5 py-3.5 flex justify-between items-center gap-3 hover:bg-neutral-50 transition-colors">
             <Link href={`/dashboard/landlords/${l.id}`} className="min-w-0 flex-1">
               <p className="font-semibold text-ink truncate">{l.name}</p>
@@ -124,10 +141,12 @@ export default function LandlordsPage() {
             </div>
           </div>
         ))}
-        {landlords.length === 0 && (
+        {filteredLandlords.length === 0 && (
           <div className="px-4 py-12 text-center flex flex-col items-center">
             <Building2 className="size-9 text-neutral-300 mb-3" />
-            <p className="text-sm text-neutral-500">Aucun bailleur pour le moment.</p>
+            <p className="text-sm text-neutral-500">
+              {landlords.length === 0 ? "Aucun bailleur pour le moment." : "Aucun bailleur ne correspond à la recherche."}
+            </p>
           </div>
         )}
       </div>

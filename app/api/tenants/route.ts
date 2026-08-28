@@ -19,17 +19,20 @@ export async function GET() {
   const tenants = await prisma.tenant.findMany({
     where: { agencyId },
     include: {
+      // Tous les baux (pas seulement les actifs) pour pouvoir afficher un
+      // locataire dont le bail vient de se terminer, avec ses infos.
       leases: {
-        where: { active: true },
         include: { rentPayments: { where: { month } }, landlord: true },
+        orderBy: { createdAt: "desc" },
       },
     },
     orderBy: { createdAt: "desc" },
   });
 
   const withStatus = tenants.map((t) => {
-    const lease = t.leases[0];
-    const rentPayment = lease?.rentPayments[0];
+    // Le bail à afficher en priorité : l'actif, sinon le plus récent (terminé)
+    const lease = t.leases.find((l) => l.active) ?? t.leases[0];
+    const rentPayment = lease?.active ? lease.rentPayments[0] : undefined;
     return {
       id: t.id,
       name: t.name,
@@ -42,8 +45,9 @@ export async function GET() {
         dueDay: l.dueDay,
         landlordId: l.landlordId,
         landlordName: l.landlord?.name ?? null,
+        active: l.active,
       })),
-      currentMonthStatus: rentPayment?.status ?? null, // null = pas de bail actif
+      currentMonthStatus: rentPayment?.status ?? null, // null = pas de bail actif ou bail terminé
     };
   });
 
