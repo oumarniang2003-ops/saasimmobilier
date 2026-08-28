@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Users, Phone, Building2, X } from "lucide-react";
+import { Plus, Users, Phone, Building2, X, Pencil, Trash2 } from "lucide-react";
 
 type Tenant = {
   id: string; name: string; phone: string | null; email: string | null;
-  leases: { id: string; propertyLabel: string; monthlyRent: number; dueDay: number; landlordName?: string | null }[];
+  leases: { id: string; propertyLabel: string; monthlyRent: number; dueDay: number; landlordId?: string | null; landlordName?: string | null }[];
   currentMonthStatus: "PENDING" | "PAID" | "PARTIAL" | "OVERDUE" | null;
 };
 
@@ -26,14 +26,17 @@ const statusLabel: Record<string, string> = {
 
 type Filter = "ALL" | "PAID" | "UNPAID";
 
+const emptyForm = {
+  name: "", phone: "", email: "", propertyLabel: "", monthlyRent: 0, dueDay: 5, landlordId: "",
+};
+
 export default function TenantsPage() {
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [landlords, setLandlords] = useState<Landlord[]>([]);
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
-  const [form, setForm] = useState({
-    name: "", phone: "", email: "", propertyLabel: "", monthlyRent: 0, dueDay: 5, landlordId: "",
-  });
+  const [form, setForm] = useState(emptyForm);
 
   function load() {
     fetch("/api/tenants").then((r) => r.json()).then(setTenants);
@@ -41,15 +44,50 @@ export default function TenantsPage() {
   }
   useEffect(load, []);
 
+  function startCreate() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setOpen(true);
+  }
+
+  function startEdit(t: Tenant) {
+    const lease = t.leases[0];
+    setEditingId(t.id);
+    setForm({
+      name: t.name,
+      phone: t.phone ?? "",
+      email: t.email ?? "",
+      propertyLabel: lease?.propertyLabel ?? "",
+      monthlyRent: lease ? Number(lease.monthlyRent) : 0,
+      dueDay: lease?.dueDay ?? 5,
+      landlordId: lease?.landlordId ?? "",
+    });
+    setOpen(true);
+  }
+
+  function cancel() {
+    setOpen(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    await fetch("/api/tenants", {
-      method: "POST",
+    await fetch(editingId ? `/api/tenants/${editingId}` : "/api/tenants", {
+      method: editingId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
-    setForm({ name: "", phone: "", email: "", propertyLabel: "", monthlyRent: 0, dueDay: 5, landlordId: "" });
-    setOpen(false);
+    cancel();
+    load();
+  }
+
+  async function handleDelete(t: Tenant) {
+    const confirmed = window.confirm(
+      `Supprimer le locataire "${t.name}" ? Son bail et tout son historique de loyers seront définitivement supprimés.`
+    );
+    if (!confirmed) return;
+    await fetch(`/api/tenants/${t.id}`, { method: "DELETE" });
     load();
   }
 
@@ -71,7 +109,7 @@ export default function TenantsPage() {
           <p className="text-sm text-neutral-500 mt-1">Gérez vos locataires et leurs baux.</p>
         </div>
         <button
-          onClick={() => setOpen(!open)}
+          onClick={() => (open ? cancel() : startCreate())}
           className="flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2.5 shadow-md shadow-brand/20 transition-colors"
         >
           {open ? <X className="size-4" /> : <Plus className="size-4" />}
@@ -109,7 +147,7 @@ export default function TenantsPage() {
             </p>
           )}
           <button type="submit" className="sm:col-span-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-sm font-semibold py-2.5 transition-colors">
-            Enregistrer
+            {editingId ? "Enregistrer les modifications" : "Enregistrer"}
           </button>
         </form>
       )}
@@ -162,6 +200,22 @@ export default function TenantsPage() {
                   {statusLabel[t.currentMonthStatus]}
                 </span>
               )}
+              <div className="flex items-center gap-1 shrink-0 border-l border-neutral-100 pl-3">
+                <button
+                  onClick={() => startEdit(t)}
+                  aria-label="Modifier"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-brand hover:bg-brand/10 transition-colors"
+                >
+                  <Pencil className="size-4" />
+                </button>
+                <button
+                  onClick={() => handleDelete(t)}
+                  aria-label="Supprimer"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
             </div>
           </div>
         ))}

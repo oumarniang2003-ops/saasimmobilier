@@ -2,32 +2,61 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Building2, Phone, ChevronRight, X } from "lucide-react";
+import { Plus, Building2, Phone, ChevronRight, X, Pencil, Trash2 } from "lucide-react";
 
 type Landlord = {
   id: string; name: string; phone: string | null; email: string | null;
   leases: { id: string; propertyLabel: string }[];
 };
 
+const emptyForm = { name: "", phone: "", email: "" };
+
 export default function LandlordsPage() {
   const [landlords, setLandlords] = useState<Landlord[]>([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", email: "" });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
 
   function load() {
     fetch("/api/landlords").then((r) => r.json()).then(setLandlords);
   }
   useEffect(load, []);
 
+  function startCreate() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setOpen(true);
+  }
+
+  function startEdit(l: Landlord) {
+    setEditingId(l.id);
+    setForm({ name: l.name, phone: l.phone ?? "", email: l.email ?? "" });
+    setOpen(true);
+  }
+
+  function cancel() {
+    setOpen(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    await fetch("/api/landlords", {
-      method: "POST",
+    await fetch(editingId ? `/api/landlords/${editingId}` : "/api/landlords", {
+      method: editingId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
-    setForm({ name: "", phone: "", email: "" });
-    setOpen(false);
+    cancel();
+    load();
+  }
+
+  async function handleDelete(l: Landlord) {
+    const confirmed = window.confirm(
+      `Supprimer le bailleur "${l.name}" ? Les biens qui lui sont associés resteront, mais ne seront plus rattachés à un bailleur.`
+    );
+    if (!confirmed) return;
+    await fetch(`/api/landlords/${l.id}`, { method: "DELETE" });
     load();
   }
 
@@ -39,7 +68,7 @@ export default function LandlordsPage() {
           <p className="text-sm text-neutral-500 mt-1">Les propriétaires dont vous gérez les biens.</p>
         </div>
         <button
-          onClick={() => setOpen(!open)}
+          onClick={() => (open ? cancel() : startCreate())}
           className="flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2.5 shadow-md shadow-brand/20 transition-colors"
         >
           {open ? <X className="size-4" /> : <Plus className="size-4" />}
@@ -56,32 +85,44 @@ export default function LandlordsPage() {
           <input placeholder="Email (optionnel)" className="rounded-lg border border-neutral-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
             value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <button type="submit" className="sm:col-span-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-sm font-semibold py-2.5 transition-colors">
-            Enregistrer
+            {editingId ? "Enregistrer les modifications" : "Enregistrer"}
           </button>
         </form>
       )}
 
       <div className="bg-white rounded-2xl border border-neutral-200 divide-y divide-neutral-100 overflow-hidden shadow-sm">
         {landlords.map((l) => (
-          <Link
-            key={l.id}
-            href={`/dashboard/landlords/${l.id}`}
-            className="px-4 sm:px-5 py-3.5 flex justify-between items-center gap-3 hover:bg-neutral-50 transition-colors"
-          >
-            <div className="min-w-0">
+          <div key={l.id} className="px-4 sm:px-5 py-3.5 flex justify-between items-center gap-3 hover:bg-neutral-50 transition-colors">
+            <Link href={`/dashboard/landlords/${l.id}`} className="min-w-0 flex-1">
               <p className="font-semibold text-ink truncate">{l.name}</p>
               {l.phone && (
                 <p className="text-xs text-neutral-500 flex items-center gap-1 mt-0.5">
                   <Phone className="size-3" /> {l.phone}
                 </p>
               )}
-            </div>
-            <span className="text-xs text-brand font-semibold flex items-center gap-1 shrink-0">
+            </Link>
+            <Link href={`/dashboard/landlords/${l.id}`} className="text-xs text-brand font-semibold flex items-center gap-1 shrink-0">
               <Building2 className="size-3.5" />
               {l.leases.length} bien{l.leases.length > 1 ? "s" : ""} géré{l.leases.length > 1 ? "s" : ""}
               <ChevronRight className="size-3.5" />
-            </span>
-          </Link>
+            </Link>
+            <div className="flex items-center gap-1 shrink-0 border-l border-neutral-100 pl-3 ml-1">
+              <button
+                onClick={() => startEdit(l)}
+                aria-label="Modifier"
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-brand hover:bg-brand/10 transition-colors"
+              >
+                <Pencil className="size-4" />
+              </button>
+              <button
+                onClick={() => handleDelete(l)}
+                aria-label="Supprimer"
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </div>
+          </div>
         ))}
         {landlords.length === 0 && (
           <div className="px-4 py-12 text-center flex flex-col items-center">

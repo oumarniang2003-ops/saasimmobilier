@@ -1,31 +1,32 @@
-"use client";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { CheckCircle2, CreditCard, MessageCircle } from "lucide-react";
 
-import { useState } from "react";
-import { CheckCircle2, Zap, CreditCard } from "lucide-react";
+const PLAN_INFO: Record<string, { name: string; features: string[] }> = {
+  STARTER: { name: "Starter", features: ["Jusqu'à 10 locataires suivis", "Relances WhatsApp"] },
+  PRO: { name: "Pro", features: ["Jusqu'à 50 locataires", "Paiement en ligne"] },
+  AGENCY: { name: "Agency", features: ["Locataires illimités", "Plusieurs agents"] },
+};
 
-const plans = [
-  { id: "STARTER", name: "Starter", price: "9€/mois", features: ["Jusqu'à 10 locataires suivis", "Relances WhatsApp"] },
-  { id: "PRO", name: "Pro", price: "19€/mois", features: ["Jusqu'à 50 locataires", "Paiement en ligne"], popular: true },
-  { id: "AGENCY", name: "Agency", price: "39€/mois", features: ["Locataires illimités", "Plusieurs agents"] },
-];
+const STATUS_INFO: Record<string, { label: string; className: string }> = {
+  TRIALING: { label: "Période d'essai", className: "bg-blue-100 text-blue-700" },
+  ACTIVE: { label: "Actif", className: "bg-emerald-100 text-emerald-700" },
+  PAST_DUE: { label: "Impayé", className: "bg-amber-100 text-amber-700" },
+  CANCELED: { label: "Suspendu", className: "bg-red-100 text-red-700" },
+};
 
-export default function BillingPage() {
-  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+export default async function BillingPage() {
+  const session = await getServerSession(authOptions);
+  const agencyId = (session as any).agencyId;
 
-  async function subscribe(plan: string) {
-    setLoadingPlan(plan);
-    const res = await fetch("/api/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan }),
-    });
-    const data = await res.json();
-    setLoadingPlan(null);
-    if (data.url) window.location.href = data.url;
-  }
+  const subscription = await prisma.subscription.findUnique({ where: { agencyId } });
+  const plan = PLAN_INFO[subscription?.plan ?? "STARTER"];
+  const status = STATUS_INFO[subscription?.status ?? "TRIALING"];
+  const contact = process.env.NEXT_PUBLIC_SUPPORT_CONTACT;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="font-display text-2xl font-bold text-ink flex items-center gap-3">
           <div className="size-10 rounded-full bg-brand/10 flex items-center justify-center shrink-0">
@@ -33,50 +34,53 @@ export default function BillingPage() {
           </div>
           <span>Mon abonnement</span>
         </h1>
-        <p className="text-neutral-600 mt-1.5 ml-[52px]">Choisissez le plan adapté à la taille de votre portefeuille locatif.</p>
+        <p className="text-neutral-600 mt-1.5 ml-[52px]">
+          Le paiement en ligne n'est pas encore disponible : votre abonnement est géré directement avec nous.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {plans.map((p) => (
-          <div
-            key={p.id}
-            className={`bg-white rounded-2xl border p-6 flex flex-col justify-between relative shadow-sm ${
-              p.popular ? "border-brand ring-2 ring-brand/20 shadow-[0_8px_30px_rgb(37,99,235,0.1)]" : "border-neutral-200"
-            }`}
-          >
-            {p.popular && (
-              <span className="absolute top-4 right-4 bg-gradient-to-r from-brand to-orange-500 text-white font-bold text-[10px] uppercase tracking-wider py-1 px-3 rounded-full">
-                Populaire
-              </span>
-            )}
-            <div>
-              <h2 className="font-display text-xl font-bold text-ink flex items-center gap-1.5">
-                {p.popular && <Zap className="size-4 text-brand fill-brand" />}
-                {p.name}
-              </h2>
-              <p className="text-2xl font-display font-extrabold text-brand mt-2">{p.price}</p>
-              <ul className="mt-4 space-y-2 text-sm text-neutral-600">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-emerald-500 shrink-0 mt-0.5" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <button
-              onClick={() => subscribe(p.id)}
-              disabled={loadingPlan === p.id}
-              className={`mt-6 w-full rounded-xl text-sm font-semibold py-2.5 transition-colors disabled:opacity-60 ${
-                p.popular
-                  ? "bg-gradient-to-r from-brand to-orange-500 text-white shadow-md shadow-brand/20 hover:opacity-95"
-                  : "bg-ink hover:bg-black text-white"
-              }`}
-            >
-              {loadingPlan === p.id ? "Redirection..." : "Choisir ce plan"}
-            </button>
-          </div>
-        ))}
+      <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h2 className="font-display text-xl font-bold text-ink">Plan {plan.name}</h2>
+          <span className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${status.className}`}>
+            {status.label}
+          </span>
+        </div>
+
+        {subscription?.currentPeriodEnd && (
+          <p className="text-sm text-neutral-600">
+            Accès payé jusqu'au{" "}
+            <strong>{new Date(subscription.currentPeriodEnd).toLocaleDateString("fr-FR")}</strong>.
+          </p>
+        )}
+
+        <ul className="space-y-2 text-sm text-neutral-600">
+          {plan.features.map((f) => (
+            <li key={f} className="flex items-start gap-2">
+              <CheckCircle2 className="size-4 text-emerald-500 shrink-0 mt-0.5" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-sm space-y-2">
+        <h3 className="font-display font-bold text-ink flex items-center gap-2">
+          <MessageCircle className="size-4.5 text-brand" />
+          Renouveler ou changer de plan
+        </h3>
+        <p className="text-sm text-neutral-600">
+          Pour souscrire, renouveler ou changer de plan, contactez-nous directement
+          {contact ? (
+            <>
+              {" "}
+              : <strong>{contact}</strong>.
+            </>
+          ) : (
+            "."
+          )}{" "}
+          Votre accès est activé dès réception du paiement.
+        </p>
       </div>
     </div>
   );

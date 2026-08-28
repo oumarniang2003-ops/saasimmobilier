@@ -72,3 +72,41 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     totalRevenueAllTime,
   });
 }
+
+export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+
+  const agencyId = (session as any).agencyId;
+  const existing = await prisma.landlord.findFirst({ where: { id: params.id, agencyId } });
+  if (!existing) return NextResponse.json({ error: "Bailleur introuvable" }, { status: 404 });
+
+  const body = await req.json();
+  const { name, phone, email } = body;
+  if (!name) return NextResponse.json({ error: "Nom requis" }, { status: 400 });
+
+  const landlord = await prisma.landlord.update({
+    where: { id: existing.id },
+    data: { name, phone: phone || null, email: email || null },
+  });
+
+  return NextResponse.json(landlord);
+}
+
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+
+  const agencyId = (session as any).agencyId;
+  const existing = await prisma.landlord.findFirst({ where: { id: params.id, agencyId } });
+  if (!existing) return NextResponse.json({ error: "Bailleur introuvable" }, { status: 404 });
+
+  // Détache les baux plutôt que de les supprimer : perdre le bailleur ne
+  // doit pas faire perdre l'historique de location du bien.
+  await prisma.$transaction([
+    prisma.lease.updateMany({ where: { landlordId: existing.id }, data: { landlordId: null } }),
+    prisma.landlord.delete({ where: { id: existing.id } }),
+  ]);
+
+  return NextResponse.json({ success: true });
+}

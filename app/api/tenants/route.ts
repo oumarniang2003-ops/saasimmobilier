@@ -40,6 +40,7 @@ export async function GET() {
         propertyLabel: l.propertyLabel,
         monthlyRent: l.monthlyRent,
         dueDay: l.dueDay,
+        landlordId: l.landlordId,
         landlordName: l.landlord?.name ?? null,
       })),
       currentMonthStatus: rentPayment?.status ?? null, // null = pas de bail actif
