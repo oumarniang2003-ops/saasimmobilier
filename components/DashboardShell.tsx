@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   Home,
+  UserPlus,
 } from "lucide-react";
 
 type LinkItem = {
@@ -37,6 +38,8 @@ function getLinkIcon(href: string) {
       return <Building2 className="size-4" />;
     case "/dashboard/import":
       return <Upload className="size-4" />;
+    case "/dashboard/team":
+      return <UserPlus className="size-4" />;
     case "/dashboard/billing":
       return <CreditCard className="size-4" />;
     default:

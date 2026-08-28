@@ -59,6 +59,7 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
+        token.userId = (user as any).id;
         token.agencyId = (user as any).agencyId;
         token.agencyName = (user as any).agencyName;
         token.isSuperAdmin = (user as any).isSuperAdmin ?? false;
@@ -66,6 +67,7 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     async session({ session, token }) {
+      (session as any).userId = token.userId;
       (session as any).agencyId = token.agencyId;
       (session as any).agencyName = token.agencyName;
       (session as any).isSuperAdmin = token.isSuperAdmin ?? false;
