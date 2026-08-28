@@ -45,7 +45,7 @@ export default function BillingPage() {
             }`}
           >
             {p.popular && (
-              <span className="absolute top-4 right-4 bg-gradient-to-r from-brand to-blue-500 text-white font-bold text-[10px] uppercase tracking-wider py-1 px-3 rounded-full">
+              <span className="absolute top-4 right-4 bg-gradient-to-r from-brand to-orange-500 text-white font-bold text-[10px] uppercase tracking-wider py-1 px-3 rounded-full">
                 Populaire
               </span>
             )}
@@ -69,7 +69,7 @@ export default function BillingPage() {
               disabled={loadingPlan === p.id}
               className={`mt-6 w-full rounded-xl text-sm font-semibold py-2.5 transition-colors disabled:opacity-60 ${
                 p.popular
-                  ? "bg-gradient-to-r from-brand to-blue-500 text-white shadow-md shadow-brand/20 hover:opacity-95"
+                  ? "bg-gradient-to-r from-brand to-orange-500 text-white shadow-md shadow-brand/20 hover:opacity-95"
                   : "bg-ink hover:bg-black text-white"
               }`}
             >

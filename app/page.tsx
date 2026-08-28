@@ -49,13 +49,13 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-paper relative overflow-hidden">
       <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 bg-brand/15 rounded-full blur-3xl" />
-      <div className="pointer-events-none absolute top-96 right-0 w-72 h-72 bg-amber/10 rounded-full blur-3xl" />
+      <div className="pointer-events-none absolute top-96 right-0 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
 
       {/* Top nav */}
       <header className="relative z-10 border-b border-neutral-200/60">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-full bg-gradient-to-tr from-brand to-blue-400 flex items-center justify-center shadow-md shadow-brand/20">
+            <div className="size-9 rounded-full bg-gradient-to-tr from-brand to-orange-400 flex items-center justify-center shadow-md shadow-brand/20">
               <Home className="size-4.5 text-white" />
             </div>
             <span className="font-display font-extrabold text-ink">LoyerFacile</span>
@@ -66,7 +66,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-gradient-to-r from-brand to-blue-500 text-white text-sm font-semibold px-4 py-2 shadow-md shadow-brand/20 hover:opacity-95 transition-all"
+              className="rounded-full bg-gradient-to-r from-brand to-orange-500 text-white text-sm font-semibold px-4 py-2 shadow-md shadow-brand/20 hover:opacity-95 transition-all"
             >
               Créer mon agence
             </Link>
@@ -76,7 +76,7 @@ export default function HomePage() {
 
       {/* Hero */}
       <section className="relative z-10 px-4 py-16 sm:py-20 text-center">
-        <p className="text-amber font-semibold text-sm uppercase tracking-wide mb-3">Pour les agences immobilières</p>
+        <p className="text-accent font-semibold text-sm uppercase tracking-wide mb-3">Pour les agences immobilières</p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-ink max-w-2xl mx-auto leading-tight">
           Sachez qui a payé son loyer, sans passer par Excel.
         </h1>
@@ -87,7 +87,7 @@ export default function HomePage() {
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/signup"
-            className="rounded-xl bg-gradient-to-r from-brand to-blue-500 text-white font-semibold px-6 py-3 shadow-md shadow-brand/20 hover:opacity-95 transition-all"
+            className="rounded-xl bg-gradient-to-r from-brand to-orange-500 text-white font-semibold px-6 py-3 shadow-md shadow-brand/20 hover:opacity-95 transition-all"
           >
             Créer mon agence
           </Link>
@@ -139,7 +139,7 @@ export default function HomePage() {
 
       {/* CTA band */}
       <section className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pb-16">
-        <div className="bg-gradient-to-r from-brand to-blue-500 rounded-3xl px-8 py-10 text-center shadow-lg shadow-brand/20">
+        <div className="bg-gradient-to-r from-brand to-orange-500 rounded-3xl px-8 py-10 text-center shadow-lg shadow-brand/20">
           <h2 className="font-display text-2xl font-bold text-white">Prêt à arrêter les fichiers Excel ?</h2>
           <p className="text-white/80 mt-2 max-w-md mx-auto">Créez votre agence en moins de deux minutes, gratuitement.</p>
           <Link

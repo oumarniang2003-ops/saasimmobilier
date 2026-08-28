@@ -1,7 +1,7 @@
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Sora, Inter } from "next/font/google";
 import "./globals.css";
 
-const display = Plus_Jakarta_Sans({
+const display = Sora({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
   variable: "--font-display",

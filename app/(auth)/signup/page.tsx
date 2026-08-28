@@ -47,11 +47,11 @@ export default function SignupPage() {
   return (
     <main className="min-h-screen bg-paper flex flex-col items-center justify-center px-4 relative overflow-hidden">
       <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 bg-brand/15 rounded-full blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 right-0 w-72 h-72 bg-amber/10 rounded-full blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-0 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
 
       <div className="w-full max-w-md space-y-6 relative z-10">
         <div className="flex flex-col items-center text-center gap-3">
-          <div className="size-14 rounded-2xl bg-gradient-to-tr from-brand to-blue-400 text-white flex items-center justify-center shadow-md shadow-brand/20">
+          <div className="size-14 rounded-2xl bg-gradient-to-tr from-brand to-orange-400 text-white flex items-center justify-center shadow-md shadow-brand/20">
             <Home className="size-7" />
           </div>
           <span className="font-display text-2xl font-extrabold text-ink">LoyerFacile</span>
@@ -109,7 +109,7 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-full font-semibold shadow-md shadow-brand/20 hover:opacity-95 transition-all bg-gradient-to-r from-brand to-blue-500 text-white flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full h-11 rounded-full font-semibold shadow-md shadow-brand/20 hover:opacity-95 transition-all bg-gradient-to-r from-brand to-orange-500 text-white flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <UserPlus className="size-4" />
                 {loading ? "Création..." : "Créer mon compte"}

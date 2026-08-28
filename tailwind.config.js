@@ -8,13 +8,13 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: "var(--ink, #1B2130)",
-        paper: "var(--paper, #F7F6F3)",
+        ink: "var(--ink, #2B1B12)",
+        paper: "var(--paper, #FBF3E7)",
         brand: {
-          DEFAULT: "var(--brand, #2563EB)",
-          dark: "var(--brand-dark, #1D4ED8)",
+          DEFAULT: "var(--brand, #C2410C)",
+          dark: "var(--brand-dark, #9A3412)",
         },
-        amber: "var(--amber, #D97706)",
+        accent: "var(--accent, #166534)",
       },
       fontFamily: {
         display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],

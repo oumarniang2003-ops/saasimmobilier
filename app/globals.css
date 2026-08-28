@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --ink: #1B2130;
-  --paper: #F7F6F3;
-  --brand: #2563EB;
-  --brand-dark: #1D4ED8;
-  --amber: #D97706;
+  --ink: #2B1B12;
+  --paper: #FBF3E7;
+  --brand: #C2410C;
+  --brand-dark: #9A3412;
+  --accent: #166534;
 }

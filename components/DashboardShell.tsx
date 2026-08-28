@@ -53,7 +53,7 @@ export function DashboardShell({ agencyName, links, children }: DashboardShellPr
       <header className="sticky top-0 z-40 bg-ink text-white border-b border-white/5 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-9 rounded-full bg-gradient-to-tr from-brand to-blue-400 flex items-center justify-center shrink-0 shadow-md shadow-brand/20">
+            <div className="size-9 rounded-full bg-gradient-to-tr from-brand to-orange-400 flex items-center justify-center shrink-0 shadow-md shadow-brand/20">
               <Home className="size-4.5 text-white" />
             </div>
             <div className="overflow-hidden hidden sm:block">
