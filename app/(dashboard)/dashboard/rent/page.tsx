@@ -120,7 +120,7 @@ export default function RentDashboardPage() {
             onClick={() => setMonth(currentMonthKey())}
             className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
           >
-            Aujourd'hui
+            Ce mois-ci
           </button>
           <button
             onClick={() => setMonth(shiftMonth(month, 1))}
