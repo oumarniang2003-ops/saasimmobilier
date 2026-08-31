@@ -64,6 +64,10 @@ model User {
   email        String   @unique
   passwordHash String
   createdAt    DateTime @default(now())
+
+  googleAccount  GoogleAccount?
+  personalTasks  PersonalTask[]
+  morningBriefs  MorningBrief[]
 }
 
 // ============================================
@@ -159,4 +163,44 @@ enum RentStatus {
   PAID       // payé intégralement
   PARTIAL    // payé partiellement
   OVERDUE    // en retard
+}
+
+// ============================================
+// DASHBOARD PERSONNEL DE L'AGENT (Google Agenda/Gmail, tâches, brief matinal)
+// ============================================
+
+model GoogleAccount {
+  id           String   @id @default(cuid())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String   @unique
+  googleEmail  String
+  accessToken  String
+  refreshToken String
+  expiryDate   DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PersonalTask {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  title     String
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Un brief par utilisateur et par jour (format "AAAA-MM-JJ"), régénéré
+// chaque matin à 8h par le cron /api/cron/morning-brief (voir vercel.json).
+model MorningBrief {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  date      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
 }

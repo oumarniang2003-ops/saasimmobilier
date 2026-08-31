@@ -15,6 +15,7 @@ import {
   X,
   Home,
   UserPlus,
+  Sparkles,
 } from "lucide-react";
 
 type LinkItem = {
@@ -30,6 +31,8 @@ type DashboardShellProps = {
 
 function getLinkIcon(href: string) {
   switch (href) {
+    case "/dashboard/perso":
+      return <Sparkles className="size-4" />;
     case "/dashboard/rent":
       return <Wallet className="size-4" />;
     case "/dashboard/tenants":

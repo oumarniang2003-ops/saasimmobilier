@@ -19,6 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (blocked) redirect("/compte-suspendu");
 
   const links = [
+    { href: "/dashboard/perso", label: "Mon espace" },
     { href: "/dashboard/rent", label: "Loyers du mois" },
     { href: "/dashboard/tenants", label: "Locataires" },
     { href: "/dashboard/landlords", label: "Bailleurs" },
